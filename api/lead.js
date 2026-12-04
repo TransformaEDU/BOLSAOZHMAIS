@@ -83,16 +83,11 @@ const TAG_NOME = 'LP Bolsão Ensino Médio - ZH+ 2027';
 const FONTE    = 'Formulário - Externo';
 const CAMPANHA = 'Bolsão';                            // opção 1505 do campo 53
 
-/* Turno da prova pela TURMA, não pela unidade (decisão da escola para o
-   Bolsão de 28/11/2026): turma militar faz às 14h, todas as outras às 9h.
-   Anda junto com ehTurmaMilitar/turnoDaTurma no index.html: mudar só um dos
-   dois faz a página gravar um turno que o servidor recusa. Nesta LP a única
-   turma militar é o 9º ano Master de Icaraí; a lista de siglas cobre as
-   turmas preparatórias caso entrem no Bolsão. Os valores são os das opções
-   do campo 59 do ActiveCampaign. */
-const SIGLAS_MILITARES = ['Colégio Naval + EPCAR', 'EAM', 'EEAR', 'ESA', 'IME / ITA'];
-const ehTurmaMilitar = (turma) => /militar/i.test(turma || '') || SIGLAS_MILITARES.includes(turma);
-const turnoDaTurma = (turma) => (ehTurmaMilitar(turma) ? '14:00' : '09:00');
+/* Horários da prova (Bolsão de 12/12/2026, pedido da escola em 04/12/2026):
+   todas as unidades e turmas, inclusive as militares, às 9h e às 14h, e a
+   família escolhe. Anda junto com turnosDa no index.html. Os valores são os
+   das opções do campo 59 do ActiveCampaign. */
+const HORARIOS = ['09:00', '14:00'];
 
 /* Turmas do Bolsão ZH+ por unidade: 4º ao 9º ano e 1ª série (decisão da
    escola em 13/10/2026). O 9º ano tem um rótulo por unidade, conforme a
@@ -115,9 +110,10 @@ const SERIES_COMUNS = [
 ];
 const TURMAS_POR_UNIDADE = {
   'Icaraí':      [...SERIES_COMUNS, '9º Ano - Escolas Técnicas e Militares (Master)'],
-  /* 1ª Série Militar do Méier: volta só para o Bolsão Militar Premiado de
-     28/11/2026, às 14h (decisão da escola em 18/11/2026; do ZH+ só o Méier
-     participa). O lead chega pela página do Bolsão Zerohum (/militar). */
+  /* 1ª Série Militar do Méier: entrou em 18/11/2026 para o Bolsão Militar
+     Premiado; com o fim dele segue no Bolsão regular, às 9h ou às 14h
+     (decisão da escola em 04/12/2026). O lead chega pela página do Bolsão
+     Zerohum (unidade "ZH+ Méier"). */
   'Méier':       [...SERIES_COMUNS, '9º Ano - Especializado', '1ª Série Militar - Ensino Médio'],
   'Vila Isabel': [...SERIES_COMUNS, '9º Ano - Ensino Fundamental Anos Finais'],
 };
@@ -175,13 +171,9 @@ function validar(body) {
   if (!turmas) return { erro: 'Unidade inválida.' };
   if (!turmas.includes(d.turma)) return { erro: 'Essa turma não é oferecida na unidade escolhida.' };
 
-  /* Cada turma tem um turno só. Sem horário (página antiga em cache), o
-     servidor grava o da turma. Horário diferente do da turma é recusado. */
-  const turno = turnoDaTurma(d.turma);
-  if (d.horario && d.horario !== turno) {
-    return { erro: turno === '14:00' ? 'Turmas militares fazem a prova às 14h.' : 'Para esta turma a prova é às 9h.' };
-  }
-  d.horario = turno;
+  /* Horário fora da lista é recusado. Sem horário (POST direto) o lead entra
+     sem ele: não há como adivinhar a escolha da família. */
+  if (d.horario && !HORARIOS.includes(d.horario)) return { erro: 'A prova é às 9h ou às 14h.' };
   if (d.origem && !ORIGENS.includes(d.origem)) return { erro: 'Origem escolar inválida.' };
   if (d.candidato.length < 5 || !d.candidato.includes(' ')) return { erro: 'Informe o nome completo do candidato.' };
   if (d.responsavel.length < 5 || !d.responsavel.includes(' ')) return { erro: 'Informe o nome completo do responsável.' };

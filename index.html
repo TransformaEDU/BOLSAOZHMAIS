@@ -1179,7 +1179,7 @@ fbq('track','PageView');
   </div>
   <div class="shell hero__grid">
     <div class="hero__copy">
-      <span class="eyebrow"><svg class="spark" aria-hidden="true"><use href="#spark"/></svg> Próxima prova: sábado, 28 de novembro, 9h (turma militar 14h)</span>
+      <span class="eyebrow"><svg class="spark" aria-hidden="true"><use href="#spark"/></svg> Próxima prova: sábado, 12 de dezembro, 9h e 14h</span>
       <h1>
         <span class="ln"><span>Bolsão <span class="mark"><span class="zh" role="img" aria-label="ZH+"></span></span></span></span>
       </h1>
@@ -1281,7 +1281,7 @@ fbq('track','PageView');
 
     <div class="ficha-com-foto">
     <dl class="fatos reveal" data-d="1">
-      <div class="fato"><dt>Próxima data</dt><dd>Sábado, 28 de novembro, às 9h (turma militar às 14h)</dd></div>
+      <div class="fato"><dt>Próxima data</dt><dd>Sábado, 12 de dezembro, às 9h e às 14h</dd></div>
       <div class="fato"><dt>Outras datas</dt><dd>A seguinte é divulgada aqui quando esta encerrar</dd></div>
       <div class="fato"><dt>Formato</dt><dd>Presencial, na unidade escolhida</dd></div>
       <div class="fato"><dt>Condição de acesso</dt><dd>De 10% a 100%, conforme os acertos</dd></div>
@@ -1580,7 +1580,7 @@ fbq('track','PageView');
       </div>
       <div class="step reveal" data-d="1">
         <h3>Avaliação</h3>
-        <p>Presencial, na unidade escolhida. A próxima é no sábado, 28 de novembro, às 9h (turma militar às 14h). O aluno leva caneta esferográfica preta ou azul.</p>
+        <p>Presencial, na unidade escolhida. A próxima é no sábado, 12 de dezembro, às 9h e às 14h. O aluno leva caneta esferográfica preta ou azul.</p>
       </div>
       <div class="step reveal" data-d="2">
         <h3>Conheça sua oportunidade</h3>
@@ -1629,11 +1629,11 @@ fbq('track','PageView');
       </details>
       <details class="qa reveal">
         <summary>Como funciona a avaliação?<span class="qa__plus" aria-hidden="true"></span></summary>
-        <div class="qa__body">É presencial, na unidade escolhida, às 9h (turma militar às 14h). O horário sai da turma escolhida na inscrição. O conteúdo é o da série que o aluno está concluindo, sem pegadinha e sem exigir preparação específica.</div>
+        <div class="qa__body">É presencial, na unidade escolhida, às 9h ou às 14h. A família escolhe o horário na inscrição. O conteúdo é o da série que o aluno está concluindo, sem pegadinha e sem exigir preparação específica.</div>
       </details>
       <details class="qa reveal" data-d="1">
         <summary>Quando acontece?<span class="qa__plus" aria-hidden="true"></span></summary>
-        <div class="qa__body">A prova tem várias datas ao longo do ano. A próxima é no sábado, 28 de novembro, às 9h (turma militar às 14h). Quando essa edição encerrar, a data seguinte é divulgada aqui, então vale acompanhar a página.</div>
+        <div class="qa__body">A prova tem várias datas ao longo do ano. A próxima é no sábado, 12 de dezembro, às 9h e às 14h. Quando essa edição encerrar, a data seguinte é divulgada aqui, então vale acompanhar a página.</div>
       </details>
       <details class="qa reveal" data-d="1">
         <summary>Onde acontece?<span class="qa__plus" aria-hidden="true"></span></summary>
@@ -1641,7 +1641,7 @@ fbq('track','PageView');
       </details>
       <details class="qa reveal" data-d="1">
         <summary>O que o aluno precisa levar?<span class="qa__plus" aria-hidden="true"></span></summary>
-        <div class="qa__body">Caneta esferográfica preta ou azul. A prova começa às 9h (turma militar às 14h).</div>
+        <div class="qa__body">Caneta esferográfica preta ou azul. A prova começa às 9h ou às 14h, conforme o horário escolhido na inscrição.</div>
       </details>
       <details class="qa reveal" data-d="2">
         <summary>Quando sai o resultado?<span class="qa__plus" aria-hidden="true"></span></summary>
@@ -1830,11 +1830,11 @@ fbq('track','PageView');
           <p class="err" id="err-turma"><svg aria-hidden="true"><use href="#alert"/></svg> Selecione a turma.</p>
         </section>
 
-        <!-- 2b · HORÁRIO: só aparece nas unidades com dois turnos -->
+        <!-- 2b · HORÁRIO: 9h ou 14h, a família escolhe -->
         <section class="q" data-step="horario" hidden>
           <span class="q__kicker">Horário da prova</span>
           <h3>Em qual horário o candidato faz a prova?</h3>
-          <p class="q__help">Sábado, 28 de novembro.</p>
+          <p class="q__help">Sábado, 12 de dezembro.</p>
           <div class="opts" role="group" aria-label="Horário da prova">
             <button type="button" class="opt" data-val="09:00" data-advance>
               <span class="opt__dot" aria-hidden="true"></span>
@@ -2066,17 +2066,13 @@ fbq('track','PageView');
   const stepAt = (i) => steps[i];
   const nameAt = (i) => steps[i].dataset.step;
 
-  /* Turno da prova pela TURMA (decisão da escola, Bolsão de 28/11/2026):
-     turma militar às 14h, todas as outras às 9h. Anda junto com
-     ehTurmaMilitar/turnoDaTurma em api/lead.js: mudar só um dos dois faz a
-     página gravar um turno que o servidor recusa. Toda turma tem um turno
-     só, então a pergunta "Horário da prova" é pulada e o turno é gravado
-     sozinho. Nesta LP a única turma militar é o 9º ano Master de Icaraí. */
-  const SIGLAS_MILITARES = ['Colégio Naval + EPCAR', 'EAM', 'EEAR', 'ESA', 'IME / ITA'];
-  const ehTurmaMilitar = (t) => /militar/i.test(t || '') || SIGLAS_MILITARES.includes(t);
-  const turnosDa = (t) => [ehTurmaMilitar(t) ? '14:00' : '09:00'];
+  /* Horários da prova (Bolsão de 12/12/2026): toda turma às 9h e às 14h, a
+     família escolhe. Anda junto com HORARIOS em api/lead.js. Se um dia uma
+     turma tiver turno único, a pergunta "Horário da prova" é pulada e o
+     turno é gravado sozinho. */
+  const turnosDa = (_t) => ['09:00', '14:00'];
   const isSkipped = (i) => nameAt(i) === 'horario' && turnosDa(data.turma).length < 2;
-  const horarioPorExtenso = (h) => h ? `Sábado, 28 de novembro, às ${h === '14:00' ? '14h' : '9h'}` : '';
+  const horarioPorExtenso = (h) => h ? `Sábado, 12 de dezembro, às ${h === '14:00' ? '14h' : '9h'}` : '';
 
   /* Trocar de turma sempre recalcula o horário. Sem turma, sem horário. */
   function ajustarHorario() {
