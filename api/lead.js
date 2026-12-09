@@ -85,9 +85,11 @@ const CAMPANHA = 'Bolsão';                            // opção 1505 do campo 
 
 /* Horários da prova (Bolsão de 12/12/2026, pedido da escola em 04/12/2026):
    todas as unidades e turmas, inclusive as militares, às 9h e às 14h, e a
-   família escolhe. Anda junto com turnosDa no index.html. Os valores são os
-   das opções do campo 59 do ActiveCampaign. */
+   família escolhe. Exceção: Icaraí só às 9h (pedido de 09/12/2026). Anda
+   junto com turnosDa no index.html. Os valores são os das opções do campo
+   59 do ActiveCampaign. */
 const HORARIOS = ['09:00', '14:00'];
+const HORARIOS_POR_UNIDADE = { 'Icaraí': ['09:00'] };
 
 /* Turmas do Bolsão ZH+ por unidade: 4º ao 9º ano e 1ª série (decisão da
    escola em 13/10/2026). O 9º ano tem um rótulo por unidade, conforme a
@@ -174,6 +176,10 @@ function validar(body) {
   /* Horário fora da lista é recusado. Sem horário (POST direto) o lead entra
      sem ele: não há como adivinhar a escolha da família. */
   if (d.horario && !HORARIOS.includes(d.horario)) return { erro: 'A prova é às 9h ou às 14h.' };
+  const horariosDaUnidade = HORARIOS_POR_UNIDADE[d.unidade];
+  if (d.horario && horariosDaUnidade && !horariosDaUnidade.includes(d.horario)) {
+    return { erro: 'Nesta unidade a prova é só às 9h.' };
+  }
   if (d.origem && !ORIGENS.includes(d.origem)) return { erro: 'Origem escolar inválida.' };
   if (d.candidato.length < 5 || !d.candidato.includes(' ')) return { erro: 'Informe o nome completo do candidato.' };
   if (d.responsavel.length < 5 || !d.responsavel.includes(' ')) return { erro: 'Informe o nome completo do responsável.' };

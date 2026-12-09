@@ -2066,11 +2066,11 @@ fbq('track','PageView');
   const stepAt = (i) => steps[i];
   const nameAt = (i) => steps[i].dataset.step;
 
-  /* Horários da prova (Bolsão de 12/12/2026): toda turma às 9h e às 14h, a
-     família escolhe. Anda junto com HORARIOS em api/lead.js. Se um dia uma
-     turma tiver turno único, a pergunta "Horário da prova" é pulada e o
-     turno é gravado sozinho. */
-  const turnosDa = (_t) => ['09:00', '14:00'];
+  /* Horários da prova (Bolsão de 12/12/2026): 9h e 14h, a família escolhe,
+     exceto Icaraí, que desde 09/12/2026 só tem 9h. Anda junto com
+     HORARIOS_POR_UNIDADE em api/lead.js. Com turno único a pergunta
+     "Horário da prova" é pulada e o turno é gravado sozinho. */
+  const turnosDa = (_t) => data.unidade === 'Icaraí' ? ['09:00'] : ['09:00', '14:00'];
   const isSkipped = (i) => nameAt(i) === 'horario' && turnosDa(data.turma).length < 2;
   const horarioPorExtenso = (h) => h ? `Sábado, 12 de dezembro, às ${h === '14:00' ? '14h' : '9h'}` : '';
 
@@ -2439,7 +2439,7 @@ fbq('track','PageView');
       $$('.opt, .chip', sec).forEach(o => o.setAttribute('aria-pressed', 'false'));
       btn.setAttribute('aria-pressed', 'true');
       data[key] = btn.dataset.val;
-      if (key === 'turma') ajustarHorario();
+      if (key === 'turma' || key === 'unidade') ajustarHorario();
       showErr(key, false);
       if (btn.hasAttribute('data-advance')) {
         setTimeout(() => {

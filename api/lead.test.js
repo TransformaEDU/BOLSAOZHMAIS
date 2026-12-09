@@ -181,12 +181,21 @@ async function executar(body, env = BASE, opts = {}) {
     const tl = r.chamadas.find((c) => c.url.includes('crm.techlithy.com'));
     assert.strictEqual(tl.corpo.horario_da_prova, '09:00', 'TechLithy recebe o horário nas Observações');
 
-    for (const [unidade, turma] of [['Icaraí', MASTER], ['Icaraí', '1ª Série - Ensino Médio'], ['Méier', '9º Ano - Especializado'], ['Vila Isabel', '4º Ano - Ensino Fundamental Anos Iniciais']]) {
+    for (const [unidade, turma] of [['Méier', '9º Ano - Especializado'], ['Vila Isabel', '4º Ano - Ensino Fundamental Anos Iniciais']]) {
       for (const horario of ['09:00', '14:00']) {
         r = await executar({ ...leadValido, unidade, turma, horario });
         assert.strictEqual(r.res.code, 200, `${unidade} ${turma} aceita ${horario}`);
         assert.strictEqual(horarioDe(r.chamadas), horario, `${unidade} grava ${horario}`);
       }
+    }
+
+    /* 09/12/2026: Icaraí só às 9h. */
+    for (const turma of [MASTER, '1ª Série - Ensino Médio']) {
+      r = await executar({ ...leadValido, unidade: 'Icaraí', turma, horario: '09:00' });
+      assert.strictEqual(r.res.code, 200, `Icaraí ${turma} aceita 9h`);
+      r = await executar({ ...leadValido, unidade: 'Icaraí', turma, horario: '14:00' });
+      assert.strictEqual(r.res.code, 400, `Icaraí ${turma} recusa 14h`);
+      assert.strictEqual(r.chamadas.length, 0, 'Icaraí às 14h é recusado antes de tocar o CRM');
     }
 
     r = await executar({ ...leadValido, horario: '16:00' });
