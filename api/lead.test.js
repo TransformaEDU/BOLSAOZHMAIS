@@ -91,13 +91,12 @@ async function executar(body, env = BASE, opts = {}) {
 
 
   {
-    /* 12/12/2026: a 1ª série militar do Méier segue no Bolsão regular, às 9h
-       ou às 14h (o Premiado acabou). */
-    for (const horario of ['09:00', '14:00']) {
-      const { res } = await executar({ ...leadValido, unidade: 'Méier', turma: '1ª Série Militar - Ensino Médio', horario });
-      assert.strictEqual(res.code, 200, `1ª série militar do Méier às ${horario} é aceita`);
-    }
-    console.log('ok  1ª série militar do Méier às 9h e às 14h');
+    /* 09/01/2027: no ZH+ só há prova às 9h, também na 1ª série militar do Méier. */
+    let r = await executar({ ...leadValido, unidade: 'Méier', turma: '1ª Série Militar - Ensino Médio', horario: '09:00' });
+    assert.strictEqual(r.res.code, 200, '1ª série militar do Méier às 9h é aceita');
+    r = await executar({ ...leadValido, unidade: 'Méier', turma: '1ª Série Militar - Ensino Médio', horario: '14:00' });
+    assert.strictEqual(r.res.code, 400, '1ª série militar do Méier às 14h é recusada');
+    console.log('ok  1ª série militar do Méier só às 9h');
   }
 
   {
@@ -168,7 +167,7 @@ async function executar(body, env = BASE, opts = {}) {
   /* -------------------------------------------------- Horário da prova --- */
 
   {
-    /* 12/12/2026: toda turma, em toda unidade, às 9h ou às 14h. */
+    /* 09/01/2027: toda turma, em toda unidade do ZH+, só às 9h. */
     const horarioDe = (chamadas) => {
       const sync = chamadas.find((c) => c.url.includes('/contact/sync'));
       return Object.fromEntries(sync.corpo.contact.fieldValues.map((f) => [String(f.field), f.value]))['59'];
@@ -181,32 +180,25 @@ async function executar(body, env = BASE, opts = {}) {
     const tl = r.chamadas.find((c) => c.url.includes('crm.techlithy.com'));
     assert.strictEqual(tl.corpo.horario_da_prova, '09:00', 'TechLithy recebe o horário nas Observações');
 
-    for (const [unidade, turma] of [['Méier', '9º Ano - Especializado'], ['Vila Isabel', '4º Ano - Ensino Fundamental Anos Iniciais']]) {
-      for (const horario of ['09:00', '14:00']) {
-        r = await executar({ ...leadValido, unidade, turma, horario });
-        assert.strictEqual(r.res.code, 200, `${unidade} ${turma} aceita ${horario}`);
-        assert.strictEqual(horarioDe(r.chamadas), horario, `${unidade} grava ${horario}`);
-      }
-    }
-
-    /* 09/12/2026: Icaraí só às 9h. */
-    for (const turma of [MASTER, '1ª Série - Ensino Médio']) {
-      r = await executar({ ...leadValido, unidade: 'Icaraí', turma, horario: '09:00' });
-      assert.strictEqual(r.res.code, 200, `Icaraí ${turma} aceita 9h`);
-      r = await executar({ ...leadValido, unidade: 'Icaraí', turma, horario: '14:00' });
-      assert.strictEqual(r.res.code, 400, `Icaraí ${turma} recusa 14h`);
-      assert.strictEqual(r.chamadas.length, 0, 'Icaraí às 14h é recusado antes de tocar o CRM');
+    /* 09/01/2027: as três unidades só às 9h. */
+    for (const [unidade, turma] of [['Icaraí', MASTER], ['Icaraí', '1ª Série - Ensino Médio'], ['Méier', '9º Ano - Especializado'], ['Vila Isabel', '4º Ano - Ensino Fundamental Anos Iniciais']]) {
+      r = await executar({ ...leadValido, unidade, turma, horario: '09:00' });
+      assert.strictEqual(r.res.code, 200, `${unidade} ${turma} aceita 9h`);
+      assert.strictEqual(horarioDe(r.chamadas), '09:00', `${unidade} grava 09:00`);
+      r = await executar({ ...leadValido, unidade, turma, horario: '14:00' });
+      assert.strictEqual(r.res.code, 400, `${unidade} ${turma} recusa 14h`);
+      assert.strictEqual(r.chamadas.length, 0, `${unidade} às 14h é recusado antes de tocar o CRM`);
     }
 
     r = await executar({ ...leadValido, horario: '16:00' });
     assert.strictEqual(r.res.code, 400, 'horário fora da lista é recusado');
-    assert.strictEqual(r.res.body.erro, 'A prova é às 9h ou às 14h.');
+    assert.strictEqual(r.res.body.erro, 'No ZH+ a prova é só às 9h.');
     assert.strictEqual(r.chamadas.length, 0, 'horário inválido é recusado antes de tocar o CRM');
 
     r = await executar({ ...leadValido, unidade: 'Méier', turma: '1ª Série - Ensino Médio' });
     assert.strictEqual(r.res.code, 200, 'sem horário (POST direto) o lead não se perde');
     assert.strictEqual(horarioDe(r.chamadas), undefined, 'sem horário, nada é inventado no campo 59');
-    console.log('ok  horário: 9h ou 14h em toda turma (12/12)');
+    console.log('ok  horário: só 9h nas três unidades (09/01)');
   }
 
   /* ------------------------------------------------------ TechLithy --- */
